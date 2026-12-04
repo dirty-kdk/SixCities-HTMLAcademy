@@ -11,7 +11,7 @@ const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-store.dispatch(loadOffers(offers))
+store.dispatch(loadOffers(offers));
 
 root.render(
   <React.StrictMode>

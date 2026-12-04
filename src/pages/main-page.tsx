@@ -9,12 +9,12 @@ import CitiesList from '../components/cities-list/cities-list';
 
 const MainPage = () => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const city = useSelector((state: RootState) => state.city)
-  const offers = useSelector((state: RootState) => state.offers)
+  const city = useSelector((state: RootState) => state.city);
+  const offers = useSelector((state: RootState) => state.offers);
   const offersByCity = offers.filter(
     (offer) => offer.city.name === city.name
   );
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
 
   return (
     <body>
