@@ -14,10 +14,7 @@ function useMap(
       return;
     }
 
-    const leafletMap = leaflet.map(mapRef.current).setView(
-      [city.location.latitude, city.location.longitude],
-      city.location.zoom
-    );
+    const leafletMap = leaflet.map(mapRef.current);
 
     leaflet.tileLayer(
       'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -31,7 +28,18 @@ function useMap(
     return () => {
       leafletMap.remove();
     };
-  }, [city.location.latitude, city.location.longitude, city.location.zoom, mapRef]);
+  }, [mapRef]);
+
+  useEffect(() => {
+    if (map === null) {
+      return;
+    }
+
+    map.setView(
+      [city.location.latitude, city.location.longitude],
+      city.location.zoom
+    );
+  }, [city.location.latitude, city.location.longitude, city.location.zoom, map]);
 
   return map;
 }

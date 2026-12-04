@@ -1,14 +1,20 @@
-import OffersList from '../components/OffersList/OffersList';
-import type { Offer } from '../mocks/offers';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../store';
+import { changeCity } from '../store/action';
+import { CITIES } from '../const';
 import { useState } from 'react';
+import OffersList from '../components/OffersList/OffersList';
 import Map from '../components/map/map';
+import CitiesList from '../components/cities-list/cities-list';
 
-type MainPageProps = {
-    offers: Offer[];
-}
-
-const MainPage = ({ offers }: MainPageProps) => {
+const MainPage = () => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
+  const city = useSelector((state: RootState) => state.city)
+  const offers = useSelector((state: RootState) => state.offers)
+  const offersByCity = offers.filter(
+    (offer) => offer.city.name === city.name
+  );
+  const dispatch = useDispatch()
 
   return (
     <body>
@@ -44,46 +50,17 @@ const MainPage = ({ offers }: MainPageProps) => {
         <main className="page__main page__main--index">
           <h1 className="visually-hidden">Cities</h1>
           <div className="tabs">
-            <section className="locations container">
-              <ul className="locations__list tabs__list">
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item" href="#">
-                    <span>Paris</span>
-                  </a>
-                </li>
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item" href="#">
-                    <span>Cologne</span>
-                  </a>
-                </li>
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item" href="#">
-                    <span>Brussels</span>
-                  </a>
-                </li>
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item tabs__item--active">
-                    <span>Amsterdam</span>
-                  </a>
-                </li>
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item" href="#">
-                    <span>Hamburg</span>
-                  </a>
-                </li>
-                <li className="locations__item">
-                  <a className="locations__item-link tabs__item" href="#">
-                    <span>Dusseldorf</span>
-                  </a>
-                </li>
-              </ul>
-            </section>
+            <CitiesList
+              cities={CITIES}
+              currentCity={city}
+              onCityChange={(newCity) => dispatch(changeCity(newCity))}
+            />
           </div>
           <div className="cities">
             <div className="cities__places-container container">
               <section className="cities__places places">
                 <h2 className="visually-hidden">Places</h2>
-                <b className="places__found">{offers.length} places to stay in Amsterdam</b>
+                <b className="places__found">{offersByCity.length} places to stay in {city.name}</b>
                 <form className="places__sorting" action="#" method="get">
                   <span className="places__sorting-caption">Sort by</span>
                   <span className="places__sorting-type" tabIndex={0}>
@@ -100,15 +77,15 @@ const MainPage = ({ offers }: MainPageProps) => {
                   </ul>
                 </form>
                 <OffersList
-                  offers={offers}
+                  offers={offersByCity}
                   onOfferHover={setActiveOfferId}
                 />
               </section>
               <div className="cities__right-section">
                 {offers.length > 0 && (
                   <Map
-                    city={offers[0].city}
-                    offers={offers}
+                    city={city}
+                    offers={offersByCity}
                     activeOfferId={activeOfferId}
                   />
                 )}
