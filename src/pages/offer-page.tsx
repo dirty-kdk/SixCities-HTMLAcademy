@@ -11,14 +11,14 @@ import { AuthorizationStatus } from '../types/authorization';
 const OfferPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
-  const offer = useSelector((state: RootState) => state.currentOffer);
-  const currentOfferId = useSelector((state: RootState) => state.currentOfferId);
-  const isOfferLoading = useSelector((state: RootState) => state.isOfferLoading);
-  const offerLoadingError = useSelector((state: RootState) => state.offerLoadingError);
-  const offerNotFound = useSelector((state: RootState) => state.offerNotFound);
-  const nearbyOffers = useSelector((state: RootState) => state.nearbyOffers);
-  const reviews = useSelector((state: RootState) => state.reviews);
-  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const offer = useSelector((state: RootState) => state.offers.currentOffer);
+  const currentOfferId = useSelector((state: RootState) => state.offers.currentOfferId);
+  const isOfferLoading = useSelector((state: RootState) => state.offers.isOfferLoading);
+  const offerLoadingError = useSelector((state: RootState) => state.offers.offerLoadingError);
+  const offerNotFound = useSelector((state: RootState) => state.offers.offerNotFound);
+  const nearbyOffers = useSelector((state: RootState) => state.offers.nearbyOffers);
+  const reviews = useSelector((state: RootState) => state.offers.reviews);
+  const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
 
   useEffect(() => {
     if (id) {

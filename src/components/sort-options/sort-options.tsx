@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
+import type { SortType } from '../../types/sort';
 
-export type SortType =
-  | 'Popular'
-  | 'Price: low to high'
-  | 'Price: high to low'
-  | 'Top rated first';
+export type { SortType } from '../../types/sort';
 
 type SortOptionsProps = {
   currentSort: SortType;
@@ -67,4 +64,6 @@ function SortOptions({ currentSort, onSortChange }: SortOptionsProps): JSX.Eleme
   );
 }
 
-export default SortOptions;
+const MemoizedSortOptions = memo(SortOptions);
+
+export default MemoizedSortOptions;

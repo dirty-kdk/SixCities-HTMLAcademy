@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Offer } from '../../types/offer';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
@@ -47,4 +48,6 @@ const Card = ({ offer, onMouseEnter, onMouseLeave, variant = 'cities' }: props) 
   </article>
 );
 
-export default Card;
+const MemoizedCard = memo(Card);
+
+export default MemoizedCard;

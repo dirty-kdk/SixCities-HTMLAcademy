@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { City } from '../../const';
 
 type CitiesListProps = {
@@ -31,4 +32,6 @@ function CitiesList({
   );
 }
 
-export default CitiesList;
+const MemoizedCitiesList = memo(CitiesList);
+
+export default MemoizedCitiesList;

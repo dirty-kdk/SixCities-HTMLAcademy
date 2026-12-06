@@ -1,42 +1,36 @@
+import { useCallback, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../store';
+import type { RootState, AppDispatch } from '../store';
 import { changeCity } from '../store/action';
 import { CITIES } from '../const';
-import { useState } from 'react';
 import OffersList from '../components/OffersList/OffersList';
 import Map from '../components/map/map';
 import CitiesList from '../components/cities-list/cities-list';
 import SortOptions from '../components/sort-options/sort-options';
-import type { SortType } from '../components/sort-options/sort-options';
+import type { SortType } from '../types/sort';
 import Spinner from '../components/spinner/spinner';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../const';
 import { AuthorizationStatus } from '../types/authorization';
 import { logout } from '../store/action';
+import { selectCity, selectOffers, selectOffersByCity, selectSortedOffers } from '../store/offers-slice';
 
 const MainPage = () => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [currentSort, setCurrentSort] = useState<SortType>('Popular');
-  const city = useSelector((state: RootState) => state.city);
-  const offers = useSelector((state: RootState) => state.offers);
-  const isOffersLoading = useSelector((state: RootState) => state.isOffersLoading);
-  const offersLoadingError = useSelector((state: RootState) => state.offersLoadingError);
-  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const city = useSelector(selectCity);
+  const offers = useSelector(selectOffers);
+  const offersByCity = useSelector(selectOffersByCity);
+  const sortedOffers = useSelector((state: RootState) => selectSortedOffers(state, currentSort));
+  const isOffersLoading = useSelector((state: RootState) => state.offers.isOffersLoading);
+  const offersLoadingError = useSelector((state: RootState) => state.offers.offersLoadingError);
+  const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
   const isAuthorized = authorizationStatus === AuthorizationStatus.Authorized;
   const isNotAuthorized = authorizationStatus === AuthorizationStatus.NotAuthorized;
-  const offersByCity = offers.filter(
-    (offer) => offer.city.name === city.name
-  );
-  const sortedOffers = [...offersByCity];
-
-  if (currentSort === 'Price: low to high') {
-    sortedOffers.sort((firstOffer, secondOffer) => firstOffer.price - secondOffer.price);
-  } else if (currentSort === 'Price: high to low') {
-    sortedOffers.sort((firstOffer, secondOffer) => secondOffer.price - firstOffer.price);
-  } else if (currentSort === 'Top rated first') {
-    sortedOffers.sort((firstOffer, secondOffer) => secondOffer.rating - firstOffer.rating);
-  }
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
+  const handleCityChange = useCallback((newCity: typeof city) => {
+    dispatch(changeCity(newCity));
+  }, [dispatch]);
 
   return (
     <div>
@@ -86,7 +80,7 @@ const MainPage = () => {
             <CitiesList
               cities={CITIES}
               currentCity={city}
-              onCityChange={(newCity) => dispatch(changeCity(newCity))}
+              onCityChange={handleCityChange}
             />
           </div>
           <div className="cities">

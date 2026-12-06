@@ -9,8 +9,8 @@ const ReviewForm = ({ offerId }: ReviewFormProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
-  const isSending = useSelector((state: RootState) => state.isReviewSending);
-  const sendingError = useSelector((state: RootState) => state.reviewSendingError);
+  const isSending = useSelector((state: RootState) => state.offers.isReviewSending);
+  const sendingError = useSelector((state: RootState) => state.offers.reviewSendingError);
 
   const isSubmitDisabled = rating === 0 || review.trim().length < 50 || review.trim().length > 300 || isSending;
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import * as leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Offer } from '../../types/offer';
@@ -25,6 +25,7 @@ const currentCustomIcon = leaflet.icon({
 
 function Map({ city, offers, activeOfferId }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLElement>(null);
+  const markersRef = useRef<Record<string, leaflet.Marker>>({});
   const map = useMap(mapRef, city);
 
   useEffect(() => {
@@ -33,24 +34,33 @@ function Map({ city, offers, activeOfferId }: MapProps): JSX.Element {
     }
 
     const markersLayer = leaflet.layerGroup().addTo(map);
+    const markers: Record<string, leaflet.Marker> = {};
 
     offers.forEach((offer) => {
-      leaflet.marker(
+      markers[offer.id] = leaflet.marker(
         [offer.location.latitude, offer.location.longitude],
         {
-          icon: offer.id === activeOfferId
-            ? currentCustomIcon
-            : defaultCustomIcon,
+          icon: defaultCustomIcon,
         }
       ).addTo(markersLayer);
     });
+    markersRef.current = markers;
 
     return () => {
       markersLayer.remove();
+      markersRef.current = {};
     };
-  }, [activeOfferId, map, offers]);
+  }, [map, offers]);
+
+  useEffect(() => {
+    Object.entries(markersRef.current).forEach(([offerId, marker]) => {
+      marker.setIcon(offerId === activeOfferId ? currentCustomIcon : defaultCustomIcon);
+    });
+  }, [activeOfferId, map]);
 
   return <section className="cities__map map" ref={mapRef} />;
 }
 
-export default Map;
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;

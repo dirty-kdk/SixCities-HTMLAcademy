@@ -10,7 +10,7 @@ type PrivateRouteProps = {
 };
 
 const PrivateRoute = ({ children }: PrivateRouteProps): JSX.Element => {
-  const status = useSelector((state: RootState) => state.authorizationStatus);
+  const status = useSelector((state: RootState) => state.user.authorizationStatus);
 
   if (status === AuthorizationStatus.Unknown) {
     return <Spinner />;

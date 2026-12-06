@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from './store';
 
 const App = () => {
-  const offers = useSelector((state: RootState) => state.offers);
+  const offers = useSelector((state: RootState) => state.offers.offers);
 
   return (
     <BrowserRouter>
