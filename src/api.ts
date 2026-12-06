@@ -9,8 +9,10 @@ export const createAPI = () => {
   api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
 
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Login credentials do not need a token; GET /login checks an existing token.
+    const isLoginRequest = config.method?.toLowerCase() === 'post' && config.url?.endsWith('/login');
+    if (token && !isLoginRequest) {
+      config.headers['X-Token'] = token;
     }
 
     return config;
@@ -18,7 +20,12 @@ export const createAPI = () => {
 
   api.interceptors.response.use(
     (response) => response,
-    (error: unknown) => Promise.reject(error)
+    (error: unknown) => {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        localStorage.removeItem('token');
+      }
+      return Promise.reject(error);
+    }
   );
 
   return api;

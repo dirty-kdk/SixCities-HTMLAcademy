@@ -1,15 +1,39 @@
 import { Fragment, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '../../store';
+import { sendReview } from '../../store/action';
 
-const ReviewForm = () => {
+type ReviewFormProps = { offerId: string };
+
+const ReviewForm = ({ offerId }: ReviewFormProps) => {
+  const dispatch = useDispatch<AppDispatch>();
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
+  const isSending = useSelector((state: RootState) => state.isReviewSending);
+  const sendingError = useSelector((state: RootState) => state.reviewSendingError);
 
-  const isSubmitDisabled = rating === 0 || review.trim().length < 50;
+  const isSubmitDisabled = rating === 0 || review.trim().length < 50 || review.trim().length > 300 || isSending;
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitDisabled) {
+      return;
+    }
+    try {
+      await dispatch(sendReview({ offerId, comment: review.trim(), rating })).unwrap();
+      setRating(0);
+      setReview('');
+    } catch {
+      // The error is shown from the Redux state below.
+    }
+  };
 
   return (
     <form
       className="reviews__form form"
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={(event) => {
+        void handleSubmit(event);
+      }}
     >
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
@@ -42,15 +66,17 @@ const ReviewForm = () => {
         id="review"
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
+        maxLength={300}
         value={review}
         onChange={(event) => setReview(event.target.value)}
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
+          To submit review, set a <span className="reviews__star">rating</span> and write from <b className="reviews__text-amount">50 to 300 characters</b>.
         </p>
-        <button className="reviews__submit form__submit button" type="submit" disabled={isSubmitDisabled}>Submit</button>
+        <button className="reviews__submit form__submit button" type="submit" disabled={isSubmitDisabled}>{isSending ? 'Sending…' : 'Submit'}</button>
       </div>
+      {sendingError && <p role="alert">{sendingError}</p>}
     </form>
   );
 };

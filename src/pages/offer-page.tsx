@@ -1,27 +1,40 @@
-import { useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../store';
-import { fetchOffer } from '../store/action';
-import NotFoundPage from './not-found-page/not-found-page';
+import { fetchOffer, fetchNearbyOffers, fetchReviews } from '../store/action';
 import ReviewForm from '../components/review-form/review-form';
 import Spinner from '../components/spinner/spinner';
+import { AppRoute } from '../const';
+import { AuthorizationStatus } from '../types/authorization';
 
 const OfferPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
   const offer = useSelector((state: RootState) => state.currentOffer);
+  const currentOfferId = useSelector((state: RootState) => state.currentOfferId);
   const isOfferLoading = useSelector((state: RootState) => state.isOfferLoading);
   const offerLoadingError = useSelector((state: RootState) => state.offerLoadingError);
+  const offerNotFound = useSelector((state: RootState) => state.offerNotFound);
+  const nearbyOffers = useSelector((state: RootState) => state.nearbyOffers);
+  const reviews = useSelector((state: RootState) => state.reviews);
+  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
 
   useEffect(() => {
     if (id) {
       void dispatch(fetchOffer(id));
+      void dispatch(fetchNearbyOffers(id));
+      void dispatch(fetchReviews(id));
     }
   }, [dispatch, id]);
 
-  if (isOfferLoading) {
+  // Ignore Redux data left by a previously viewed route until this id is loaded.
+  if (isOfferLoading || currentOfferId !== id) {
     return <Spinner />;
+  }
+
+  if (offerNotFound) {
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   if (offerLoadingError) {
@@ -29,7 +42,7 @@ const OfferPage = () => {
   }
 
   if (!offer) {
-    return <NotFoundPage />;
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   const offerImages = offer.images?.length ? offer.images : [offer.previewImage];
@@ -138,32 +151,33 @@ const OfferPage = () => {
                   </div>
                 </div>
                 <section className="offer__reviews reviews">
-                  <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">1</span></h2>
+                  <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{reviews.length}</span></h2>
                   <ul className="reviews__list">
-                    <li className="reviews__item">
-                      <div className="reviews__user user">
-                        <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                          <img className="reviews__avatar user__avatar" src="img/avatar-max.jpg" width="54" height="54" alt="Reviews avatar" />
-                        </div>
-                        <span className="reviews__user-name">
-                        Max
-                        </span>
-                      </div>
-                      <div className="reviews__info">
-                        <div className="reviews__rating rating">
-                          <div className="reviews__stars rating__stars">
-                            <span style={{ width: '80%' }}></span>
-                            <span className="visually-hidden">Rating</span>
+                    {reviews.map((review) => {
+                      const reviewDate = new Date(review.date);
+                      return (
+                        <li className="reviews__item" key={review.id}>
+                          <div className="reviews__user user">
+                            <div className="reviews__avatar-wrapper user__avatar-wrapper">
+                              <img className="reviews__avatar user__avatar" src={review.user.avatarUrl} width="54" height="54" alt={review.user.name} />
+                            </div>
+                            <span className="reviews__user-name">{review.user.name}</span>
                           </div>
-                        </div>
-                        <p className="reviews__text">
-                        A quiet cozy and picturesque that hides behind a a river by the unique lightness of Amsterdam. The building is green and from 18th century.
-                        </p>
-                        <time className="reviews__time" dateTime="2019-04-24">April 2019</time>
-                      </div>
-                    </li>
+                          <div className="reviews__info">
+                            <div className="reviews__rating rating">
+                              <div className="reviews__stars rating__stars">
+                                <span style={{ width: `${(review.rating / 5) * 100}%` }}></span>
+                                <span className="visually-hidden">Rating</span>
+                              </div>
+                            </div>
+                            <p className="reviews__text">{review.comment}</p>
+                            <time className="reviews__time" dateTime={review.date}>{reviewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</time>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
-                  <ReviewForm />
+                  {authorizationStatus === AuthorizationStatus.Authorized && id && <ReviewForm offerId={id} />}
                 </section>
               </div>
             </div>
@@ -173,102 +187,24 @@ const OfferPage = () => {
             <section className="near-places places">
               <h2 className="near-places__title">Other places in the neighbourhood</h2>
               <div className="near-places__list places__list">
-                <article className="near-places__card place-card">
-                  <div className="near-places__image-wrapper place-card__image-wrapper">
-                    <a href="#">
-                      <img className="place-card__image" src="img/room.jpg" width="260" height="200" alt="Place image" />
-                    </a>
-                  </div>
-                  <div className="place-card__info">
-                    <div className="place-card__price-wrapper">
-                      <div className="place-card__price">
-                        <b className="place-card__price-value">&euro;80</b>
-                        <span className="place-card__price-text">&#47;&nbsp;night</span>
-                      </div>
-                      <button className="place-card__bookmark-button place-card__bookmark-button--active button" type="button">
-                        <svg className="place-card__bookmark-icon" width="18" height="19">
-                          <use xlinkHref="#icon-bookmark"></use>
-                        </svg>
-                        <span className="visually-hidden">In bookmarks</span>
-                      </button>
+                {nearbyOffers.map((nearbyOffer) => (
+                  <article className="near-places__card place-card" key={nearbyOffer.id}>
+                    {nearbyOffer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
+                    <div className="near-places__image-wrapper place-card__image-wrapper">
+                      <Link to={`${AppRoute.Offer}/${nearbyOffer.id}`}>
+                        <img className="place-card__image" src={nearbyOffer.previewImage} width="260" height="200" alt={nearbyOffer.title} />
+                      </Link>
                     </div>
-                    <div className="place-card__rating rating">
-                      <div className="place-card__stars rating__stars">
-                        <span style={{ width: '80%' }}></span>
-                        <span className="visually-hidden">Rating</span>
+                    <div className="place-card__info">
+                      <div className="place-card__price-wrapper">
+                        <div className="place-card__price"><b className="place-card__price-value">&euro;{nearbyOffer.price}</b><span className="place-card__price-text">&#47;&nbsp;night</span></div>
                       </div>
+                      <div className="place-card__rating rating"><div className="place-card__stars rating__stars"><span style={{ width: `${(nearbyOffer.rating / 5) * 100}%` }}></span></div></div>
+                      <h2 className="place-card__name"><Link to={`${AppRoute.Offer}/${nearbyOffer.id}`}>{nearbyOffer.title}</Link></h2>
+                      <p className="place-card__type">{nearbyOffer.type}</p>
                     </div>
-                    <h2 className="place-card__name">
-                      <a href="#">Wood and stone place</a>
-                    </h2>
-                    <p className="place-card__type">Room</p>
-                  </div>
-                </article>
-                <article className="near-places__card place-card">
-                  <div className="near-places__image-wrapper place-card__image-wrapper">
-                    <a href="#">
-                      <img className="place-card__image" src="img/apartment-02.jpg" width="260" height="200" alt="Place image" />
-                    </a>
-                  </div>
-                  <div className="place-card__info">
-                    <div className="place-card__price-wrapper">
-                      <div className="place-card__price">
-                        <b className="place-card__price-value">&euro;132</b>
-                        <span className="place-card__price-text">&#47;&nbsp;night</span>
-                      </div>
-                      <button className="place-card__bookmark-button button" type="button">
-                        <svg className="place-card__bookmark-icon" width="18" height="19">
-                          <use xlinkHref="#icon-bookmark"></use>
-                        </svg>
-                        <span className="visually-hidden">To bookmarks</span>
-                      </button>
-                    </div>
-                    <div className="place-card__rating rating">
-                      <div className="place-card__stars rating__stars">
-                        <span style={{ width: '80%' }}></span>
-                        <span className="visually-hidden">Rating</span>
-                      </div>
-                    </div>
-                    <h2 className="place-card__name">
-                      <a href="#">Canal View Prinsengracht</a>
-                    </h2>
-                    <p className="place-card__type">Apartment</p>
-                  </div>
-                </article>
-                <article className="near-places__card place-card">
-                  <div className="place-card__mark">
-                    <span>Premium</span>
-                  </div>
-                  <div className="near-places__image-wrapper place-card__image-wrapper">
-                    <a href="#">
-                      <img className="place-card__image" src="img/apartment-03.jpg" width="260" height="200" alt="Place image" />
-                    </a>
-                  </div>
-                  <div className="place-card__info">
-                    <div className="place-card__price-wrapper">
-                      <div className="place-card__price">
-                        <b className="place-card__price-value">&euro;180</b>
-                        <span className="place-card__price-text">&#47;&nbsp;night</span>
-                      </div>
-                      <button className="place-card__bookmark-button button" type="button">
-                        <svg className="place-card__bookmark-icon" width="18" height="19">
-                          <use xlinkHref="#icon-bookmark"></use>
-                        </svg>
-                        <span className="visually-hidden">To bookmarks</span>
-                      </button>
-                    </div>
-                    <div className="place-card__rating rating">
-                      <div className="place-card__stars rating__stars">
-                        <span style={{ width: '100%' }}></span>
-                        <span className="visually-hidden">Rating</span>
-                      </div>
-                    </div>
-                    <h2 className="place-card__name">
-                      <a href="#">Nice, cozy, warm big bed apartment</a>
-                    </h2>
-                    <p className="place-card__type">Apartment</p>
-                  </div>
-                </article>
+                  </article>
+                ))}
               </div>
             </section>
           </div>

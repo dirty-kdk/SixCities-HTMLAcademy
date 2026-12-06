@@ -29,7 +29,7 @@ const LoginPage = () => {
     if (login.fulfilled.match(result)) {
       navigate(AppRoute.Main);
     } else {
-      setErrorMessage('Unable to sign in. Check your email and password.');
+      setErrorMessage(result.payload ?? 'Unable to sign in. Check your email and password.');
     }
   };
 
