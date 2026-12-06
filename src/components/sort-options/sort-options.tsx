@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 export type SortType =
   | 'Popular'
   | 'Price: low to high'
@@ -17,32 +19,50 @@ const SORT_OPTIONS: SortType[] = [
 ];
 
 function SortOptions({ currentSort, onSortChange }: SortOptionsProps): JSX.Element {
+  const [isOpen, setIsOpen] = useState(false)
+
   return (
     <form className="places__sorting" action="#" method="get">
       <span className="places__sorting-caption">Sort by</span>
-      <span className="places__sorting-type" tabIndex={0}>
+      <span
+        className="places__sorting-type"
+        tabIndex={0}
+        role="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            setIsOpen((open) => !open);
+          }
+        }}
+      >
         {currentSort}
         <svg className="places__sorting-arrow" width="7" height="4">
           <use xlinkHref="#icon-arrow-select"></use>
         </svg>
       </span>
-      <ul className="places__options places__options--custom places__options--opened">
-        {SORT_OPTIONS.map((sortOption) => (
-          <li
-            className={`places__option ${sortOption === currentSort ? 'places__option--active' : ''}`}
-            key={sortOption}
-            tabIndex={0}
-            onClick={() => onSortChange(sortOption)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
+      {isOpen && (
+        <ul className="places__options places__options--custom places__options--opened">
+          {SORT_OPTIONS.map((sortOption) => (
+            <li
+              className={`places__option ${sortOption === currentSort ? 'places__option--active' : ''}`}
+              key={sortOption}
+              tabIndex={0}
+              onClick={() => {
                 onSortChange(sortOption);
-              }
-            }}
-          >
-            {sortOption}
-          </li>
-        ))}
-      </ul>
+                setIsOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  onSortChange(sortOption);
+                }
+              }}
+            >
+              {sortOption}
+            </li>
+          ))}
+        </ul>
+      )}
     </form>
   );
 }

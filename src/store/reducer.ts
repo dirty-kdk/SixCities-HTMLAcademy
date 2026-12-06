@@ -1,23 +1,37 @@
 import { createReducer } from '@reduxjs/toolkit';
 import { CITIES } from '../const';
-import type { Offer } from '../mocks/offers';
-import { changeCity, loadOffers } from './action';
+import type { City } from '../const';
+import type { Offer } from '../types/offer';
+import { changeCity, fetchOffers } from './action';
 
 type State = {
-    city: typeof CITIES[number];
-    offers: Offer[];
+  city: City;
+  offers: Offer[];
+  isOffersLoading: boolean;
+  offersLoadingError: string | null;
 }
 
 const initialState: State = {
   city: CITIES[0],
-  offers: []
+  offers: [],
+  isOffersLoading: false,
+  offersLoadingError: null,
 };
 
 export const reducer = createReducer(initialState, (builder) => {
   builder.addCase(changeCity, (state, action) => {
     state.city = action.payload;
   })
-    .addCase(loadOffers, (state, action) => {
+    .addCase(fetchOffers.pending, (state) => {
+      state.isOffersLoading = true;
+      state.offersLoadingError = null;
+    })
+    .addCase(fetchOffers.fulfilled, (state, action) => {
       state.offers = action.payload;
+      state.isOffersLoading = false;
+    })
+    .addCase(fetchOffers.rejected, (state, action) => {
+      state.isOffersLoading = false;
+      state.offersLoadingError = action.error.message ?? 'Failed to load offers';
     });
 });

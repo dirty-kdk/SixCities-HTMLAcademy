@@ -1,22 +1,20 @@
 import { Provider } from 'react-redux';
 import { store } from './store';
-import { loadOffers } from './store/action';
+import { fetchOffers } from './store/action';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import offers from './mocks/offers';
-
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-store.dispatch(loadOffers(offers));
+void store.dispatch(fetchOffers());
 
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <App offers={offers}/>
+      <App />
     </Provider>
   </React.StrictMode>
 );

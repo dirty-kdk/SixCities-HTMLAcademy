@@ -1,5 +1,5 @@
 import OffersList from '../components/OffersList/OffersList';
-import type { Offer } from '../mocks/offers';
+import type { Offer } from '../types/offer';
 
 type FavoritesPageProps = {
   offers: Offer[];

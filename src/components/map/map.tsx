@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types/offer';
 import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from './const';
 import useMap from './use-map';
 

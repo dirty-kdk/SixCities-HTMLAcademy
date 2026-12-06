@@ -8,12 +8,15 @@ import Map from '../components/map/map';
 import CitiesList from '../components/cities-list/cities-list';
 import SortOptions from '../components/sort-options/sort-options';
 import type { SortType } from '../components/sort-options/sort-options';
+import Spinner from '../components/spinner/spinner';
 
 const MainPage = () => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [currentSort, setCurrentSort] = useState<SortType>('Popular');
   const city = useSelector((state: RootState) => state.city);
   const offers = useSelector((state: RootState) => state.offers);
+  const isOffersLoading = useSelector((state: RootState) => state.isOffersLoading);
+  const offersLoadingError = useSelector((state: RootState) => state.offersLoadingError);
   const offersByCity = offers.filter(
     (offer) => offer.city.name === city.name
   );
@@ -77,13 +80,19 @@ const MainPage = () => {
                   currentSort={currentSort}
                   onSortChange={setCurrentSort}
                 />
-                <OffersList
-                  offers={sortedOffers}
-                  onOfferHover={setActiveOfferId}
-                />
+                {isOffersLoading && <Spinner />}
+                {!isOffersLoading && offersLoadingError && (
+                  <p role="alert">{offersLoadingError}</p>
+                )}
+                {!isOffersLoading && !offersLoadingError && (
+                  <OffersList
+                    offers={sortedOffers}
+                    onOfferHover={setActiveOfferId}
+                  />
+                )}
               </section>
               <div className="cities__right-section">
-                {offers.length > 0 && (
+                {!isOffersLoading && !offersLoadingError && offers.length > 0 && (
                   <Map
                     city={city}
                     offers={offersByCity}

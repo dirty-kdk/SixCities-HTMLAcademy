@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import type { Offer } from '../mocks/offers';
+import type { Offer } from '../types/offer';
 import NotFoundPage from './not-found-page/not-found-page';
 import ReviewForm from '../components/review-form/review-form';
 

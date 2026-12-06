@@ -1,4 +1,4 @@
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types/offer';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 

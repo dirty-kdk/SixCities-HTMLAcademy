@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import * as leaflet from 'leaflet';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types/offer';
 
 function useMap(
   mapRef: RefObject<HTMLElement>,

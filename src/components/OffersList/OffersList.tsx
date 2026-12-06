@@ -1,4 +1,4 @@
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types/offer';
 import Card from '../Card/Card';
 
 type OffersListProps = {

@@ -6,28 +6,30 @@ import FavoritesPage from './pages/favorites-page';
 import OfferPage from './pages/offer-page';
 import NotFoundPage from './pages/not-found-page/not-found-page';
 import PrivateRoute from './components/private-route/private-route';
-import type { Offer } from './mocks/offers';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store';
 
-type props = {
-  offers: Offer[];
-}
+const App = () => {
+  const offers = useSelector((state: RootState) => state.offers);
 
-const App = ({ offers }: props) => (
-  <BrowserRouter>
-    <Routes>
-      <Route path={AppRoute.Main} element={<MainPage />} />
-      <Route path={AppRoute.Login} element={<LoginPage />} />
-      <Route path={AppRoute.Favorites} element={
-        <PrivateRoute isAuthorized={false}>
-          <FavoritesPage offers={offers}/>
-        </PrivateRoute>
-      }
-      />
-      <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage offers={offers}/>} />
-
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
-  </BrowserRouter>
-);
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path={AppRoute.Main} element={<MainPage />} />
+        <Route path={AppRoute.Login} element={<LoginPage />} />
+        <Route
+          path={AppRoute.Favorites}
+          element={(
+            <PrivateRoute isAuthorized={false}>
+              <FavoritesPage offers={offers} />
+            </PrivateRoute>
+          )}
+        />
+        <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage offers={offers} />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+};
 
 export default App;
