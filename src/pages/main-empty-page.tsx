@@ -1,5 +1,5 @@
 const MainEmptyPage = () => (
-  <body>
+  <div>
     <div className="page page--gray page--main">
       <header className="header">
         <div className="container">
@@ -80,7 +80,7 @@ const MainEmptyPage = () => (
         </div>
       </main>
     </div>
-  </body>
+  </div>
 );
 
 export default MainEmptyPage;

@@ -1,5 +1,5 @@
 const FavoritesEmptyPage = () => (
-  <body>
+  <div>
     <div className="page page--favorites-empty">
       <header className="header">
         <div className="container">
@@ -46,7 +46,7 @@ const FavoritesEmptyPage = () => (
         </a>
       </footer>
     </div>
-  </body>
+  </div>
 );
 
 export default FavoritesEmptyPage;

@@ -1,11 +1,26 @@
 import { Navigate } from 'react-router-dom';
 import { AppRoute } from '../../const';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import { AuthorizationStatus } from '../../types/authorization';
+import Spinner from '../spinner/spinner';
 
 type PrivateRouteProps = {
-    isAuthorized: boolean;
-    children: JSX.Element;
-}
+  children: JSX.Element;
+};
 
-const PrivateRoute = ({ isAuthorized, children }: PrivateRouteProps): JSX.Element => isAuthorized ? children : <Navigate to={AppRoute.Login} replace />;
+const PrivateRoute = ({ children }: PrivateRouteProps): JSX.Element => {
+  const status = useSelector((state: RootState) => state.authorizationStatus);
+
+  if (status === AuthorizationStatus.Unknown) {
+    return <Spinner />;
+  }
+
+  if (status === AuthorizationStatus.Authorized) {
+    return children;
+  }
+
+  return <Navigate to={AppRoute.Login} replace />;
+};
 
 export default PrivateRoute;

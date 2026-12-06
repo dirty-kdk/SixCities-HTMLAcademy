@@ -1,5 +1,5 @@
 const OfferNotLoggedPage = () => (
-  <body>
+  <div>
     <div className="page">
       <header className="header">
         <div className="container">
@@ -278,7 +278,7 @@ const OfferNotLoggedPage = () => (
         </div>
       </main>
     </div>
-  </body>
+  </div>
 );
 
 export default OfferNotLoggedPage;

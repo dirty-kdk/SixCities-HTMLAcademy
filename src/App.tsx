@@ -20,12 +20,12 @@ const App = () => {
         <Route
           path={AppRoute.Favorites}
           element={(
-            <PrivateRoute isAuthorized={false}>
+            <PrivateRoute>
               <FavoritesPage offers={offers} />
             </PrivateRoute>
           )}
         />
-        <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage offers={offers} />} />
+        <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

@@ -10,7 +10,7 @@ const FavoritesPage = ({ offers }: FavoritesPageProps) => {
   const cities = [...new Set(favoriteOffers.map((offer) => offer.city.name))];
 
   return (
-    <body>
+    <div>
       <div className="page">
         <header className="header">
           <div className="container">
@@ -70,7 +70,7 @@ const FavoritesPage = ({ offers }: FavoritesPageProps) => {
           </a>
         </footer>
       </div>
-    </body>
+    </div>
   );
 };
 

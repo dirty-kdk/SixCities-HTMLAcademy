@@ -17,7 +17,7 @@ const Card = ({ offer, onMouseEnter, onMouseLeave, variant = 'cities' }: props) 
     {offer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
     <div className={`${variant === 'favorites' ? 'favorites__image-wrapper' : 'cities__image-wrapper'} place-card__image-wrapper`}>
       <Link to={`${AppRoute.Offer}/${offer.id}`}>
-        <img className="place-card__image" src={offer.images[0]} width="260" height="200" alt={offer.title} />
+        <img className="place-card__image" src={offer.previewImage} width="260" height="200" alt={offer.title} />
       </Link>
     </div>
     <div className={`${variant === 'favorites' ? 'favorites__card-info' : ''} place-card__info`}>

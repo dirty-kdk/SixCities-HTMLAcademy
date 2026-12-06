@@ -1,22 +1,43 @@
 import { useParams } from 'react-router-dom';
-import type { Offer } from '../types/offer';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../store';
+import { fetchOffer } from '../store/action';
 import NotFoundPage from './not-found-page/not-found-page';
 import ReviewForm from '../components/review-form/review-form';
+import Spinner from '../components/spinner/spinner';
 
-type OfferPageProps = {
-  offers: Offer[];
-}
-
-const OfferPage = ({ offers }: OfferPageProps) => {
+const OfferPage = () => {
   const { id } = useParams();
-  const offer = offers.find((item) => item.id === id);
+  const dispatch = useDispatch<AppDispatch>();
+  const offer = useSelector((state: RootState) => state.currentOffer);
+  const isOfferLoading = useSelector((state: RootState) => state.isOfferLoading);
+  const offerLoadingError = useSelector((state: RootState) => state.offerLoadingError);
+
+  useEffect(() => {
+    if (id) {
+      void dispatch(fetchOffer(id));
+    }
+  }, [dispatch, id]);
+
+  if (isOfferLoading) {
+    return <Spinner />;
+  }
+
+  if (offerLoadingError) {
+    return <p role="alert">{offerLoadingError}</p>;
+  }
 
   if (!offer) {
     return <NotFoundPage />;
   }
 
+  const offerImages = offer.images?.length ? offer.images : [offer.previewImage];
+  const offerGoods = offer.goods ?? [];
+  const offerHost = offer.host ?? { name: 'Host', avatarUrl: '', isPro: false };
+
   return (
-    <body>
+    <div>
       <div className="page">
         <header className="header">
           <div className="container">
@@ -50,7 +71,7 @@ const OfferPage = ({ offers }: OfferPageProps) => {
           <section className="offer">
             <div className="offer__gallery-container container">
               <div className="offer__gallery">
-                {offer.images.map((image) => (
+                {offerImages.map((image) => (
                   <div className="offer__image-wrapper" key={image}>
                     <img className="offer__image" src={image} alt={offer.title} />
                   </div>
@@ -83,10 +104,10 @@ const OfferPage = ({ offers }: OfferPageProps) => {
                     {offer.type}
                   </li>
                   <li className="offer__feature offer__feature--bedrooms">
-                    {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
+                    {offer.bedrooms ?? 0} {(offer.bedrooms ?? 0) === 1 ? 'Bedroom' : 'Bedrooms'}
                   </li>
                   <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}
+                  Max {offer.maxAdults ?? 1} {(offer.maxAdults ?? 1) === 1 ? 'adult' : 'adults'}
                   </li>
                 </ul>
                 <div className="offer__price">
@@ -96,24 +117,24 @@ const OfferPage = ({ offers }: OfferPageProps) => {
                 <div className="offer__inside">
                   <h2 className="offer__inside-title">What&apos;s inside</h2>
                   <ul className="offer__inside-list">
-                    {offer.goods.map((good) => <li className="offer__inside-item" key={good}>{good}</li>)}
+                    {offerGoods.map((good) => <li className="offer__inside-item" key={good}>{good}</li>)}
                   </ul>
                 </div>
                 <div className="offer__host">
                   <h2 className="offer__host-title">Meet the host</h2>
                   <div className="offer__host-user user">
                     <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
-                      <img className="offer__avatar user__avatar" src={offer.host.avatarUrl} width="74" height="74" alt={offer.host.name} />
+                      {offerHost.avatarUrl && <img className="offer__avatar user__avatar" src={offerHost.avatarUrl} width="74" height="74" alt={offerHost.name} />}
                     </div>
                     <span className="offer__user-name">
-                      {offer.host.name}
+                      {offerHost.name}
                     </span>
                     <span className="offer__user-status">
-                      {offer.host.isPro ? 'Pro' : ''}
+                      {offerHost.isPro ? 'Pro' : ''}
                     </span>
                   </div>
                   <div className="offer__description">
-                    <p className="offer__text">{offer.description}</p>
+                    <p className="offer__text">{offer.description ?? ''}</p>
                   </div>
                 </div>
                 <section className="offer__reviews reviews">
@@ -253,7 +274,7 @@ const OfferPage = ({ offers }: OfferPageProps) => {
           </div>
         </main>
       </div>
-    </body>
+    </div>
   );
 };
 
