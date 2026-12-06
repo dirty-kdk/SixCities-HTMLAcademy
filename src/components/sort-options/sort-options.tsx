@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 export type SortType =
   | 'Popular'
@@ -19,7 +19,7 @@ const SORT_OPTIONS: SortType[] = [
 ];
 
 function SortOptions({ currentSort, onSortChange }: SortOptionsProps): JSX.Element {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <form className="places__sorting" action="#" method="get">
