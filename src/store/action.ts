@@ -6,7 +6,8 @@ import { isAxiosError } from 'axios';
 import type { City } from '../const';
 import { createAction } from '@reduxjs/toolkit';
 import type { AuthorizationStatus, AuthInfo } from '../types/authorization';
-import { LoginPayload } from '../types/authorization';
+import type { LoginPayload } from '../types/authorization';
+import type { RootState } from './index';
 
 export const changeCity = createAction<City>('main/changeCity');
 export const setAuthorizationStatus = createAction<AuthorizationStatus>('user/setAuthorizationStatus');
@@ -46,6 +47,7 @@ export const login = createAsyncThunk<
 type ThunkConfig = {
   extra: AxiosInstance;
   rejectValue: string;
+  state: RootState;
 };
 
 export const fetchOffers = createAsyncThunk<Offer[], void, ThunkConfig>(
@@ -53,6 +55,47 @@ export const fetchOffers = createAsyncThunk<Offer[], void, ThunkConfig>(
   async (_, { extra: api }) => {
     const response = await api.get<Offer[]>('/offers');
     return response.data;
+  }
+);
+
+export const fetchFavoriteOffers = createAsyncThunk<Offer[], void, ThunkConfig>(
+  'data/fetchFavoriteOffers',
+  async (_, { extra: api, rejectWithValue }) => {
+    try {
+      const response = await api.get<Offer[]>('/favorite');
+      return response.data;
+    } catch (error) {
+      if (isAxiosError(error)) {
+        return rejectWithValue(error.response?.status === 401 ? '401' : error.message);
+      }
+      return rejectWithValue('Failed to load favorites');
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { isFavoritesLoading, areFavoritesLoaded } = getState().offers;
+      return !isFavoritesLoading && !areFavoritesLoaded;
+    },
+  }
+);
+
+type ChangeFavoriteStatusPayload = {
+  offerId: string;
+  status: 0 | 1;
+};
+
+export const changeFavoriteStatus = createAsyncThunk<Offer, ChangeFavoriteStatusPayload, ThunkConfig>(
+  'data/changeFavoriteStatus',
+  async ({ offerId, status }, { extra: api, rejectWithValue }) => {
+    try {
+      const response = await api.post<Offer>(`/favorite/${offerId}/${status}`);
+      return response.data;
+    } catch (error) {
+      if (isAxiosError(error)) {
+        return rejectWithValue(error.response?.status === 401 ? '401' : error.message);
+      }
+      return rejectWithValue('Failed to update favorite');
+    }
   }
 );
 

@@ -2,13 +2,18 @@ import { createSelector, createSlice } from '@reduxjs/toolkit';
 import { CITIES } from '../const';
 import type { City } from '../const';
 import type { Offer, Review } from '../types/offer';
-import { fetchOffer, fetchOffers, fetchNearbyOffers, fetchReviews, sendReview, changeCity } from './action';
+import { fetchOffer, fetchOffers, fetchNearbyOffers, fetchReviews, sendReview, changeCity, fetchFavoriteOffers, changeFavoriteStatus, logout } from './action';
 import type { RootState } from './index';
 import type { SortType } from '../types/sort';
 
 type OffersState = {
   city: City;
   offers: Offer[];
+  favoriteOffers: Offer[];
+  isFavoritesLoading: boolean;
+  favoritesLoadingError: string | null;
+  areFavoritesLoaded: boolean;
+  favoriteUpdatingIds: string[];
   currentOffer: Offer | null;
   currentOfferId: string | null;
   currentOfferRequestId: string | null;
@@ -26,6 +31,11 @@ type OffersState = {
 const initialState: OffersState = {
   city: CITIES[0],
   offers: [],
+  favoriteOffers: [],
+  isFavoritesLoading: false,
+  favoritesLoadingError: null,
+  areFavoritesLoaded: false,
+  favoriteUpdatingIds: [],
   currentOffer: null,
   currentOfferId: null,
   currentOfferRequestId: null,
@@ -49,17 +59,86 @@ const offersSlice = createSlice({
       .addCase(changeCity, (state, action) => {
         state.city = action.payload;
       })
+      .addCase(logout, (state) => {
+        state.favoriteOffers = [];
+        state.areFavoritesLoaded = false;
+        state.favoritesLoadingError = null;
+        state.offers = state.offers.map((offer) => ({ ...offer, isFavorite: false }));
+        if (state.currentOffer) {
+          state.currentOffer.isFavorite = false;
+        }
+        state.nearbyOffers = state.nearbyOffers.map((offer) => ({ ...offer, isFavorite: false }));
+      })
       .addCase(fetchOffers.pending, (state) => {
         state.isOffersLoading = true;
         state.offersLoadingError = null;
       })
       .addCase(fetchOffers.fulfilled, (state, action) => {
-        state.offers = action.payload;
+        const favoriteIds = new Set(state.favoriteOffers.map((offer) => offer.id));
+        state.offers = state.areFavoritesLoaded
+          ? action.payload.map((offer) => ({ ...offer, isFavorite: favoriteIds.has(offer.id) }))
+          : action.payload;
         state.isOffersLoading = false;
       })
       .addCase(fetchOffers.rejected, (state, action) => {
         state.isOffersLoading = false;
         state.offersLoadingError = action.error.message ?? 'Failed to load offers';
+      })
+      .addCase(fetchFavoriteOffers.pending, (state) => {
+        state.isFavoritesLoading = true;
+        state.favoritesLoadingError = null;
+      })
+      .addCase(fetchFavoriteOffers.fulfilled, (state, action) => {
+        state.favoriteOffers = action.payload;
+        state.isFavoritesLoading = false;
+        state.areFavoritesLoaded = true;
+        const favoriteIds = new Set(action.payload.map((offer) => offer.id));
+        state.offers = state.offers.map((offer) => ({ ...offer, isFavorite: favoriteIds.has(offer.id) }));
+        if (state.currentOffer) {
+          state.currentOffer.isFavorite = favoriteIds.has(state.currentOffer.id);
+        }
+        state.nearbyOffers = state.nearbyOffers.map((offer) => ({ ...offer, isFavorite: favoriteIds.has(offer.id) }));
+      })
+      .addCase(fetchFavoriteOffers.rejected, (state, action) => {
+        state.isFavoritesLoading = false;
+        state.favoritesLoadingError = action.payload ?? action.error.message ?? 'Failed to load favorites';
+        state.areFavoritesLoaded = action.payload !== '401';
+      })
+      .addCase(changeFavoriteStatus.pending, (state, action) => {
+        if (!state.favoriteUpdatingIds.includes(action.meta.arg.offerId)) {
+          state.favoriteUpdatingIds.push(action.meta.arg.offerId);
+        }
+      })
+      .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
+        const updatedOffer = action.payload;
+        state.favoriteUpdatingIds = state.favoriteUpdatingIds.filter((id) => id !== updatedOffer.id);
+        const offerIndex = state.offers.findIndex((offer) => offer.id === updatedOffer.id);
+        if (offerIndex !== -1) {
+          state.offers[offerIndex] = { ...state.offers[offerIndex], ...updatedOffer };
+        }
+        if (state.currentOffer?.id === updatedOffer.id) {
+          state.currentOffer = { ...state.currentOffer, ...updatedOffer };
+        }
+        const nearbyOfferIndex = state.nearbyOffers.findIndex((offer) => offer.id === updatedOffer.id);
+        if (nearbyOfferIndex !== -1) {
+          state.nearbyOffers[nearbyOfferIndex] = { ...state.nearbyOffers[nearbyOfferIndex], ...updatedOffer };
+        }
+        const favoriteIndex = state.favoriteOffers.findIndex((offer) => offer.id === updatedOffer.id);
+        if (updatedOffer.isFavorite && favoriteIndex === -1) {
+          state.favoriteOffers.push(updatedOffer);
+        } else if (updatedOffer.isFavorite && favoriteIndex !== -1) {
+          state.favoriteOffers[favoriteIndex] = { ...state.favoriteOffers[favoriteIndex], ...updatedOffer };
+        } else if (!updatedOffer.isFavorite && favoriteIndex !== -1) {
+          state.favoriteOffers.splice(favoriteIndex, 1);
+        }
+        state.areFavoritesLoaded = true;
+      })
+      .addCase(changeFavoriteStatus.rejected, (state, action) => {
+        state.favoriteUpdatingIds = state.favoriteUpdatingIds.filter((id) => id !== action.meta.arg.offerId);
+        if (action.payload === '401') {
+          state.areFavoritesLoaded = false;
+          state.favoritesLoadingError = 'Authorization is required to change favorites';
+        }
       })
       .addCase(fetchOffer.pending, (state, action) => {
         state.currentOfferId = action.meta.arg;
@@ -132,6 +211,16 @@ export const selectCity = createSelector(
 export const selectOffers = createSelector(
   [selectOffersState],
   (state) => state.offers
+);
+
+export const selectFavoriteOffers = createSelector(
+  [selectOffersState],
+  (state) => state.favoriteOffers
+);
+
+export const selectFavoriteCount = createSelector(
+  [selectFavoriteOffers],
+  (favoriteOffers) => favoriteOffers.length
 );
 
 export const selectOffersByCity = createSelector(
