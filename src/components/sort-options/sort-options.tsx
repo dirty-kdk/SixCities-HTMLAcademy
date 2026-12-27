@@ -51,7 +51,9 @@ function SortOptions({ currentSort, onSortChange }: SortOptionsProps): JSX.Eleme
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
                   onSortChange(sortOption);
+                  setIsOpen(false);
                 }
               }}
             >

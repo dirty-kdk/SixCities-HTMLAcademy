@@ -3,8 +3,8 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { CITIES } from '../const';
-import { changeFavoriteStatus, checkAuth, fetchFavoriteOffers, logout } from '../store/action';
-import { addFavorite, nearby, offer, saved, user } from '../test/fixtures';
+import { changeFavoriteStatus, checkAuth, fetchFavoriteOffers, logout, sendReview } from '../store/action';
+import { addFavorite, nearby, offer, saved, submission, user } from '../test/fixtures';
 import { createTestStore } from '../test/store';
 import Spinner from './spinner/spinner';
 import EmptyOffers from './empty-offers/empty-offers';
@@ -94,6 +94,15 @@ describe('User controls', () => {
     expect(profile).toHaveTextContent(user.email);
     expect(profile).toHaveTextContent('1');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('locks the whole form while a review is being sent', () => {
+    const { store } = createTestStore();
+    store.dispatch(sendReview.pending('post', submission));
+    renderWithProviders(<ReviewForm offerId={offer.id} />, store);
+    expect(screen.getByRole('textbox')).toBeDisabled();
+    screen.getAllByRole('radio').forEach((radio) => expect(radio).toBeDisabled());
+    expect(screen.getByRole('button')).toBeDisabled();
   });
 
   it('renders an empty review form with five ratings and disabled submit', () => {

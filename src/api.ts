@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+export const TOKEN_KEY = 'six-cities-token';
+
 export const createAPI = () => {
   const api = axios.create({
     baseURL: 'https://14.design.htmlacademy.pro/six-cities',
@@ -7,11 +9,9 @@ export const createAPI = () => {
   });
 
   api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem(TOKEN_KEY);
 
-    // Login credentials do not need a token; GET /login checks an existing token.
-    const isLoginRequest = config.method?.toLowerCase() === 'post' && config.url?.endsWith('/login');
-    if (token && !isLoginRequest) {
+    if (token) {
       config.headers['X-Token'] = token;
     }
 
@@ -22,7 +22,7 @@ export const createAPI = () => {
     (response) => response,
     (error: unknown) => {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
-        localStorage.removeItem('token');
+        localStorage.removeItem(TOKEN_KEY);
       }
       return Promise.reject(error);
     }

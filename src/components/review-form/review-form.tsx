@@ -50,6 +50,7 @@ const ReviewForm = ({ offerId }: ReviewFormProps) => {
                 id={id}
                 type="radio"
                 checked={rating === value}
+                disabled={isSending}
                 onChange={() => setRating(value)}
               />
               <label htmlFor={id} className="reviews__rating-label form__rating-label" title={title[value]}>
@@ -67,6 +68,7 @@ const ReviewForm = ({ offerId }: ReviewFormProps) => {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         maxLength={300}
+        disabled={isSending}
         value={review}
         onChange={(event) => setReview(event.target.value)}
       />

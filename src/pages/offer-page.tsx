@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import Map from '../components/map/map';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../store';
 import { fetchOffer, fetchNearbyOffers, fetchReviews } from '../store/action';
@@ -19,7 +20,11 @@ const OfferPage = () => {
   const offerLoadingError = useSelector((state: RootState) => state.offers.offerLoadingError);
   const offerNotFound = useSelector((state: RootState) => state.offers.offerNotFound);
   const nearbyOffers = useSelector((state: RootState) => state.offers.nearbyOffers);
+  const nearbyError = useSelector((state: RootState) => state.offers.nearbyError);
+  const reviewsError = useSelector((state: RootState) => state.offers.reviewsError);
   const reviews = useSelector((state: RootState) => state.offers.reviews);
+  const neighbors = useMemo(() => nearbyOffers.slice(0, 3), [nearbyOffers]);
+  const mapOffers = useMemo(() => offer ? [offer, ...neighbors] : [], [offer, neighbors]);
   const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
 
   useEffect(() => {
@@ -58,9 +63,9 @@ const OfferPage = () => {
           <div className="container">
             <div className="header__wrapper">
               <div className="header__left">
-                <a className="header__logo-link" href="main.html">
+                <Link className="header__logo-link" to={AppRoute.Main}>
                   <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-                </a>
+                </Link>
               </div>
               <UserNavigation />
             </div>
@@ -70,7 +75,7 @@ const OfferPage = () => {
           <section className="offer">
             <div className="offer__gallery-container container">
               <div className="offer__gallery">
-                {offerImages.map((image) => (
+                {offerImages.slice(0, 6).map((image) => (
                   <div className="offer__image-wrapper" key={image}>
                     <img className="offer__image" src={image} alt={offer.title} />
                   </div>
@@ -88,14 +93,14 @@ const OfferPage = () => {
                 </div>
                 <div className="offer__rating rating">
                   <div className="offer__stars rating__stars">
-                    <span style={{ width: `${(offer.rating / 5) * 100}%` }}></span>
+                    <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
                     <span className="visually-hidden">Rating</span>
                   </div>
                   <span className="offer__rating-value rating__value">{offer.rating}</span>
                 </div>
                 <ul className="offer__features">
                   <li className="offer__feature offer__feature--entire">
-                    {offer.type}
+                    {offer.type[0].toUpperCase() + offer.type.slice(1)}
                   </li>
                   <li className="offer__feature offer__feature--bedrooms">
                     {offer.bedrooms ?? 0} {(offer.bedrooms ?? 0) === 1 ? 'Bedroom' : 'Bedrooms'}
@@ -117,7 +122,7 @@ const OfferPage = () => {
                 <div className="offer__host">
                   <h2 className="offer__host-title">Meet the host</h2>
                   <div className="offer__host-user user">
-                    <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
+                    <div className={`offer__avatar-wrapper user__avatar-wrapper${offerHost.isPro ? ' offer__avatar-wrapper--pro' : ''}`}>
                       {offerHost.avatarUrl && <img className="offer__avatar user__avatar" src={offerHost.avatarUrl} width="74" height="74" alt={offerHost.name} />}
                     </div>
                     <span className="offer__user-name">
@@ -133,8 +138,9 @@ const OfferPage = () => {
                 </div>
                 <section className="offer__reviews reviews">
                   <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{reviews.length}</span></h2>
+                  {reviewsError && <p role="alert">{reviewsError}</p>}
                   <ul className="reviews__list">
-                    {reviews.map((review) => {
+                    {reviews.slice(0, 10).map((review) => {
                       const reviewDate = new Date(review.date);
                       return (
                         <li className="reviews__item" key={review.id}>
@@ -162,13 +168,14 @@ const OfferPage = () => {
                 </section>
               </div>
             </div>
-            <section className="offer__map map"></section>
+            <Map variant="offer" city={offer.city} offers={mapOffers} activeOfferId={offer.id} />
           </section>
           <div className="container">
             <section className="near-places places">
               <h2 className="near-places__title">Other places in the neighbourhood</h2>
+              {nearbyError && <p role="alert">{nearbyError}</p>}
               <div className="near-places__list places__list">
-                {nearbyOffers.map((nearbyOffer) => (
+                {neighbors.map((nearbyOffer) => (
                   <article className="near-places__card place-card" key={nearbyOffer.id}>
                     {nearbyOffer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
                     <div className="near-places__image-wrapper place-card__image-wrapper">
@@ -181,7 +188,7 @@ const OfferPage = () => {
                         <div className="place-card__price"><b className="place-card__price-value">&euro;{nearbyOffer.price}</b><span className="place-card__price-text">&#47;&nbsp;night</span></div>
                         <FavoriteButton offerId={nearbyOffer.id} isFavorite={nearbyOffer.isFavorite} />
                       </div>
-                      <div className="place-card__rating rating"><div className="place-card__stars rating__stars"><span style={{ width: `${(nearbyOffer.rating / 5) * 100}%` }}></span></div></div>
+                      <div className="place-card__rating rating"><div className="place-card__stars rating__stars"><span style={{ width: `${Math.round(nearbyOffer.rating) * 20}%` }}></span></div></div>
                       <h2 className="place-card__name"><Link to={`${AppRoute.Offer}/${nearbyOffer.id}`}>{nearbyOffer.title}</Link></h2>
                       <p className="place-card__type">{nearbyOffer.type}</p>
                     </div>

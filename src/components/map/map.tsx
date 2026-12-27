@@ -9,6 +9,7 @@ type MapProps = {
   city: Offer['city'];
   offers: Offer[];
   activeOfferId: string | null;
+  variant?: 'cities' | 'offer';
 };
 
 const defaultCustomIcon = leaflet.icon({
@@ -23,7 +24,7 @@ const currentCustomIcon = leaflet.icon({
   iconAnchor: [13, 39],
 });
 
-function Map({ city, offers, activeOfferId }: MapProps): JSX.Element {
+function Map({ city, offers, activeOfferId, variant = 'cities' }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLElement>(null);
   const markersRef = useRef<Record<string, leaflet.Marker>>({});
   const map = useMap(mapRef, city);
@@ -45,20 +46,27 @@ function Map({ city, offers, activeOfferId }: MapProps): JSX.Element {
       ).addTo(markersLayer);
     });
     markersRef.current = markers;
+    if (variant === 'offer' && offers.length > 0) {
+      map.fitBounds(offers.map(({ location }) => [location.latitude, location.longitude] as leaflet.LatLngTuple), {
+        padding: [45, 45],
+        maxZoom: city.location.zoom,
+        animate: false,
+      });
+    }
 
     return () => {
       markersLayer.remove();
       markersRef.current = {};
     };
-  }, [map, offers]);
+  }, [map, offers, variant, city.location.zoom]);
 
   useEffect(() => {
     Object.entries(markersRef.current).forEach(([offerId, marker]) => {
       marker.setIcon(offerId === activeOfferId ? currentCustomIcon : defaultCustomIcon);
     });
-  }, [activeOfferId, map]);
+  }, [activeOfferId, map, offers, variant, city.location.zoom]);
 
-  return <section className="cities__map map" ref={mapRef} />;
+  return <section className={`${variant}__map map`} ref={mapRef} />;
 }
 
 const MemoizedMap = memo(Map);

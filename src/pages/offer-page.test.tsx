@@ -16,6 +16,42 @@ function prepareOffer(authorized = false) {
   return app;
 }
 
+it('limits the gallery, neighbors and reviews while keeping the total and average', async () => {
+  const { mock, open } = prepareApp();
+  const images = Array.from({ length: 8 }, (_, i) => `/image-${i}.jpg`);
+  const neighbors = Array.from({ length: 5 }, (_, i) => ({ ...nearby, id: `loft-${i}` }));
+  const reviews = Array.from({ length: 12 }, (_, i) => ({
+    ...review, id: String(i), comment: `Comment ${i}`, date: new Date(2025, 0, i + 1).toISOString(),
+  }));
+  mock.onGet('/offers/flat').reply(200, { ...offer, images, rating: 4.5 });
+  mock.onGet('/offers/flat/nearby').reply(200, neighbors);
+  mock.onGet('/comments/flat').reply(200, reviews);
+  const { container } = open('/offer/flat');
+  await screen.findByText('Comment 11');
+  expect(screen.getAllByAltText(offer.title)).toHaveLength(6);
+  expect(screen.getByText('Apartment')).toBeInTheDocument();
+  expect(screen.getByText('4.5')).toBeInTheDocument();
+  expect(container.querySelector('.offer__stars span')).toHaveStyle({ width: '100%' });
+  expect(container.querySelector('.offer__avatar-wrapper--pro')).toBeNull();
+  expect(screen.getAllByRole('article')).toHaveLength(3);
+  expect(container.querySelectorAll('.offer__map .leaflet-marker-icon')).toHaveLength(4);
+  expect(container.querySelectorAll('.offer__map img[src="/img/pin-active.svg"]')).toHaveLength(1);
+  expect(screen.getByText('12')).toBeInTheDocument();
+  expect(screen.getAllByText(/^Comment /).map((item) => item.textContent))
+    .toEqual(reviews.slice(-10).reverse().map((item) => item.comment));
+});
+
+it('shows failures for related data without hiding the offer', async () => {
+  const { mock, open } = prepareApp();
+  mock.onGet('/offers/flat').reply(200, offer);
+  mock.onGet('/offers/flat/nearby').reply(500);
+  mock.onGet('/comments/flat').reply(500);
+  open('/offer/flat');
+  expect(await screen.findByRole('heading', { name: offer.title })).toBeInTheDocument();
+  expect(await screen.findByText('Unable to load reviews.')).toBeInTheDocument();
+  expect(await screen.findByText('Unable to load nearby offers.')).toBeInTheDocument();
+});
+
 it('opens an offer from a card and loads the next offer through a nearby link', async () => {
   const { mock, visitor, open } = prepareOffer();
   mock.onGet('/offers/loft').reply(200, nearby);

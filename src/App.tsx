@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppRoute } from './const';
 import MainPage from './pages/main-page';
 import LoginPage from './pages/login-page';
@@ -7,6 +7,7 @@ import FavoritesPage from './pages/favorites-page';
 import OfferPage from './pages/offer-page';
 import NotFoundPage from './pages/not-found-page/not-found-page';
 import PrivateRoute from './components/private-route/private-route';
+import Spinner from './components/spinner/spinner';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from './store';
 import { fetchFavoriteOffers } from './store/action';
@@ -23,11 +24,18 @@ const App = () => {
     }
   }, [authorizationStatus, dispatch]);
 
+  let loginPage = <Spinner />;
+  if (authorizationStatus === AuthorizationStatus.Authorized) {
+    loginPage = <Navigate to={AppRoute.Main} replace />;
+  } else if (authorizationStatus === AuthorizationStatus.NotAuthorized) {
+    loginPage = <LoginPage />;
+  }
+
   return (
     <BrowserRouter>
       <Routes>
         <Route path={AppRoute.Main} element={<MainPage />} />
-        <Route path={AppRoute.Login} element={<LoginPage />} />
+        <Route path={AppRoute.Login} element={loginPage} />
         <Route
           path={AppRoute.Favorites}
           element={(
@@ -38,7 +46,7 @@ const App = () => {
         />
         <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />
         <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<Navigate to={AppRoute.NotFound} replace />} />
       </Routes>
     </BrowserRouter>
   );

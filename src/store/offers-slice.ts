@@ -21,6 +21,8 @@ type OffersState = {
   offerLoadingError: string | null;
   offerNotFound: boolean;
   nearbyOffers: Offer[];
+  nearbyError: string | null;
+  reviewsError: string | null;
   reviews: Review[];
   isReviewSending: boolean;
   reviewSendingError: string | null;
@@ -43,12 +45,16 @@ const initialState: OffersState = {
   offerLoadingError: null,
   offerNotFound: false,
   nearbyOffers: [],
+  nearbyError: null,
+  reviewsError: null,
   reviews: [],
   isReviewSending: false,
   reviewSendingError: null,
   isOffersLoading: false,
   offersLoadingError: null,
 };
+
+const newestFirst = (a: Review, b: Review) => Date.parse(b.date) - Date.parse(a.date);
 
 const offersSlice = createSlice({
   name: 'offers',
@@ -166,21 +172,26 @@ const offersSlice = createSlice({
         state.offerLoadingError = action.payload === '404' ? null : action.payload ?? action.error.message ?? 'Failed to load offer';
       })
       .addCase(fetchNearbyOffers.pending, (state) => {
+        state.nearbyError = null;
         state.nearbyOffers = [];
       })
       .addCase(fetchNearbyOffers.fulfilled, (state, action) => {
         state.nearbyOffers = action.payload;
       })
       .addCase(fetchNearbyOffers.rejected, (state) => {
+        state.nearbyError = 'Unable to load nearby offers.';
         state.nearbyOffers = [];
       })
       .addCase(fetchReviews.pending, (state) => {
+        state.reviewsError = null;
+        state.reviewSendingError = null;
         state.reviews = [];
       })
       .addCase(fetchReviews.fulfilled, (state, action) => {
-        state.reviews = action.payload;
+        state.reviews = [...action.payload].sort(newestFirst);
       })
       .addCase(fetchReviews.rejected, (state) => {
+        state.reviewsError = 'Unable to load reviews.';
         state.reviews = [];
       })
       .addCase(sendReview.pending, (state) => {
@@ -190,7 +201,7 @@ const offersSlice = createSlice({
       .addCase(sendReview.fulfilled, (state, action) => {
         state.isReviewSending = false;
         state.reviews.push(action.payload);
-        state.reviews.sort((firstReview, secondReview) => new Date(secondReview.date).getTime() - new Date(firstReview.date).getTime());
+        state.reviews.sort(newestFirst);
       })
       .addCase(sendReview.rejected, (state, action) => {
         state.isReviewSending = false;

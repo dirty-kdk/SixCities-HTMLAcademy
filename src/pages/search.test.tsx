@@ -15,6 +15,7 @@ describe('City search', () => {
     open();
     await visitor.click(screen.getByRole('button', { name: 'Amsterdam' }));
     expect(screen.getByText(/in Amsterdam$/)).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveClass('page__main--index-empty');
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     await visitor.click(screen.getByRole('button', { name: 'Paris' }));
     expect(screen.getByText(/1 place.*in Paris/)).toBeInTheDocument();
@@ -48,7 +49,7 @@ describe('City search', () => {
     await visitor.keyboard('{Enter}');
     screen.getByText('Price: low to high').focus();
     await visitor.keyboard(' ');
-    expect(screen.getByRole('button', { name: 'Price: low to high' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Price: low to high', expanded: false })).toBeInTheDocument();
     expect(screen.getAllByRole('article')[0]).toHaveTextContent(nearby.title);
   });
 

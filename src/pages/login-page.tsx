@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { AppRoute } from '../const';
+import { Link } from 'react-router-dom';
+import { AppRoute, CITIES } from '../const';
+import UserNavigation from '../components/user-navigation/user-navigation';
 import type { AppDispatch } from '../store';
-import { login } from '../store/action';
+import { changeCity, login } from '../store/action';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -11,7 +12,7 @@ const LoginPage = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
-  const navigate = useNavigate();
+  const [city] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,13 +23,16 @@ const LoginPage = () => {
       return;
     }
 
+    if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+      setErrorMessage('Password must contain a Latin letter and a number.');
+      return;
+    }
+
     setIsSubmitting(true);
     const result = await dispatch(login({ email, password }));
     setIsSubmitting(false);
 
-    if (login.fulfilled.match(result)) {
-      navigate(AppRoute.Main);
-    } else {
+    if (login.rejected.match(result)) {
       setErrorMessage(result.payload ?? 'Unable to sign in. Check your email and password.');
     }
   };
@@ -40,10 +44,11 @@ const LoginPage = () => {
           <div className="container">
             <div className="header__wrapper">
               <div className="header__left">
-                <a className="header__logo-link" href="">
+                <Link className="header__logo-link" to={AppRoute.Main}>
                   <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-                </a>
+                </Link>
               </div>
+              <UserNavigation />
             </div>
           </div>
         </header>
@@ -87,9 +92,9 @@ const LoginPage = () => {
             </section>
             <section className="locations locations--login locations--current">
               <div className="locations__item">
-                <a className="locations__item-link" href="#">
-                  <span>Amsterdam</span>
-                </a>
+                <Link className="locations__item-link" to={AppRoute.Main} onClick={() => dispatch(changeCity(city))}>
+                  <span>{city.name}</span>
+                </Link>
               </div>
             </section>
           </div>

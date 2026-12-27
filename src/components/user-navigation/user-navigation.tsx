@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 import { logout } from '../../store/action';
+import { TOKEN_KEY } from '../../api';
 import type { AppDispatch, RootState } from '../../store';
 import { AuthorizationStatus } from '../../types/authorization';
 import { selectFavoriteCount } from '../../store/offers-slice';
@@ -13,7 +14,7 @@ const UserNavigation = () => {
   const favoriteCount = useSelector(selectFavoriteCount);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem(TOKEN_KEY);
     dispatch(logout());
   };
 

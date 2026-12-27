@@ -8,6 +8,7 @@ import { createAction } from '@reduxjs/toolkit';
 import type { AuthorizationStatus, AuthInfo } from '../types/authorization';
 import type { LoginPayload } from '../types/authorization';
 import type { RootState } from './index';
+import { TOKEN_KEY } from '../api';
 
 export const changeCity = createAction<City>('main/changeCity');
 export const setAuthorizationStatus = createAction<AuthorizationStatus>('user/setAuthorizationStatus');
@@ -32,7 +33,7 @@ export const login = createAsyncThunk<
   async (credentials, { extra: api, rejectWithValue }) => {
     try {
       const response = await api.post<AuthInfo>('/login', credentials);
-      localStorage.setItem('token', response.data.token);
+      localStorage.setItem(TOKEN_KEY, response.data.token);
       return response.data;
     } catch (error) {
       if (isAxiosError(error)) {

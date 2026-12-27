@@ -24,7 +24,9 @@ describe('Application routes', () => {
   });
 
   it('opens the sign-in page', () => {
-    openPage('/login', createTestStore());
+    const context = createTestStore();
+    context.store.dispatch(logout());
+    openPage('/login', context);
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
